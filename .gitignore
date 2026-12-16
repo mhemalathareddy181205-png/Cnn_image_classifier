@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+dataset/extracted/
+dataset/custom_uploaded.zip
+.DS_Store
+Thumbs.db

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Program 3 • CNN Image Classification Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Hero Header -->
+    <header class="hero glass-card">
+      <div class="hero-content">
+        <div class="pill-row">
+          <span class="badge badge-cyan">ML Practical • Program 3</span>
+          <span class="badge badge-violet">TensorFlow / Keras CNN</span>
+          <span id="modelStatusBadge" class="badge badge-amber">Checking model...</span>
+        </div>
+        <h1>Image Classification <span class="gradient-text">CNN Studio</span></h1>
+        <p class="hero-subtitle">
+          End-to-end Convolutional Neural Network workflow: load zipped image datasets, resize &amp; normalize tensors,
+          perform stratified train/test splitting, train &amp; evaluate a deep CNN, visualize accuracy, loss &amp; confusion matrix,
+          and classify new images in real time.
+        </p>
+        <div class="hero-actions">
+          <a href="/api/dataset/download" class="btn btn-secondary">
+            <span>&#11015;</span> Download Dataset (.zip)
+          </a>
+          <a href="#training-studio" class="btn btn-primary">
+            <span>&#9889;</span> Train CNN Model
+          </a>
+          <a href="#predict-studio" class="btn btn-accent">
+            <span>&#128269;</span> Predict New Image
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 7-Step Practical Pipeline -->
+    <nav class="pipeline-strip glass-card" aria-label="ML Pipeline Stages">
+      <div class="pipe-step active" data-step="1"><span>1</span>Load ZIP Dataset</div>
+      <div class="pipe-step active" data-step="2"><span>2</span>Resize &amp; Normalize</div>
+      <div class="pipe-step active" data-step="3"><span>3</span>Train / Test Split</div>
+      <div class="pipe-step" data-step="4"><span>4</span>Train CNN</div>
+      <div class="pipe-step" data-step="5"><span>5</span>Evaluate Model</div>
+      <div class="pipe-step" data-step="6"><span>6</span>Visualizations</div>
+      <div class="pipe-step" data-step="7"><span>7</span>Predict Image</div>
+    </nav>
+
+    <!-- Section 1: Dataset & ZIP Explorer -->
+    <section class="panel glass-card" id="dataset-section">
+      <div class="panel-header">
+        <div>
+          <span class="section-tag">Step 1 &bull; Dataset Loader</span>
+          <h2>Image Dataset &amp; ZIP Archive</h2>
+        </div>
+        <div class="header-controls">
+          <label class="btn btn-secondary btn-sm file-btn">
+            &#128194; Upload Custom .zip
+            <input type="file" id="zipUploadInput" accept=".zip" hidden />
+          </label>
+          <button id="resetDatasetBtn" class="btn btn-ghost btn-sm" title="Restore built-in cats, dogs &amp; flowers zip">
+            &#8635; Use Default ZIP
+          </button>
+        </div>
+      </div>
+
+      <div class="dataset-meta-bar" id="datasetMetaBar">
+        <div class="meta-chip">
+          <span class="meta-label">Active Archive</span>
+          <strong id="zipFileName">cats_dogs_flowers.zip</strong>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-label">Archive Size</span>
+          <strong id="zipFileSize">-- KB</strong>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-label">Total Images</span>
+          <strong id="totalImagesCount">--</strong>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-label">Categories</span>
+          <strong id="numClassesCount">--</strong>
+        </div>
+      </div>
+
+      <div class="class-cards-grid" id="classCardsGrid">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Section 2: Preprocessing, Split & Training Studio -->
+    <section class="two-col-grid" id="training-studio">
+      <div class="panel glass-card">
+        <div class="panel-header">
+          <div>
+            <span class="section-tag">Steps 2–4 &bull; Preprocessing &amp; Training</span>
+            <h2>Configure &amp; Train CNN</h2>
+          </div>
+        </div>
+
+        <form id="trainForm" class="config-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="imgSizeSelect">Resize Target (H &times; W)</label>
+              <select id="imgSizeSelect">
+                <option value="64">64 &times; 64 px (Fastest)</option>
+                <option value="96">96 &times; 96 px (Balanced)</option>
+                <option value="128" selected>128 &times; 128 px (Recommended)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="batchSizeSelect">Batch Size</label>
+              <select id="batchSizeSelect">
+                <option value="8">8 images</option>
+                <option value="16" selected>16 images</option>
+                <option value="32">32 images</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="testSizeRange">Test Split Ratio: <strong id="testSizeLabel">20%</strong></label>
+              <input type="range" id="testSizeRange" min="15" max="35" step="5" value="20" />
+            </div>
+            <div class="form-group">
+              <label for="epochsRange">Training Epochs: <strong id="epochsLabel">25</strong></label>
+              <input type="range" id="epochsRange" min="5" max="50" step="5" value="25" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="lrSelect">Adam Learning Rate</label>
+              <select id="lrSelect">
+                <option value="0.0005">0.0005 (Fine)</option>
+                <option value="0.001" selected>0.001 (Default)</option>
+                <option value="0.003">0.003 (Aggressive)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Pixel Normalization</label>
+              <div class="static-pill">RGB Float32 &bull; [0.0, 1.0]</div>
+            </div>
+          </div>
+
+          <div class="training-progress-box" id="trainingProgressBox">
+            <div class="progress-top">
+              <span id="trainingStatusText">Ready to build and train CNN</span>
+              <span id="trainingEpochBadge" class="mono">0 / 0</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="trainingProgressFill"></div>
+            </div>
+            <div class="live-metrics-row" id="liveMetricsRow">
+              <span>Train Acc: <strong id="liveTrainAcc">--</strong></span>
+              <span>Val Acc: <strong id="liveValAcc">--</strong></span>
+              <span>Train Loss: <strong id="liveTrainLoss">--</strong></span>
+              <span>Val Loss: <strong id="liveValLoss">--</strong></span>
+            </div>
+          </div>
+
+          <button type="submit" id="trainBtn" class="btn btn-primary btn-full">
+            &#128640; Build &amp; Train CNN Model
+          </button>
+        </form>
+      </div>
+
+      <!-- Architecture Card -->
+      <div class="panel glass-card">
+        <div class="panel-header">
+          <div>
+            <span class="section-tag">CNN Topology</span>
+            <h2>Model Architecture</h2>
+          </div>
+          <span class="badge badge-cyan mono" id="totalParamsBadge">-- params</span>
+        </div>
+        <p class="muted-desc">
+          4-stage convolutional feature extractor with MaxPooling, Data Augmentation, Dropout, Flatten, and Softmax classifier.
+        </p>
+        <div class="arch-table-wrap">
+          <table class="arch-table">
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Type</th>
+                <th>Output Shape</th>
+                <th>Params</th>
+              </tr>
+            </thead>
+            <tbody id="archTableBody">
+              <tr><td colspan="4" class="empty-cell">Train or load model to inspect layers</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Evaluation & Visualizations -->
+    <section class="panel glass-card" id="evaluation-section">
+      <div class="panel-header">
+        <div>
+          <span class="section-tag">Steps 5 &amp; 6 &bull; Evaluation &amp; Plots</span>
+          <h2>Performance, Curves &amp; Confusion Matrix</h2>
+        </div>
+        <div class="tab-group" role="tablist">
+          <button class="tab-btn active" data-tab="interactive">Interactive Charts</button>
+          <button class="tab-btn" data-tab="matplotlib">Matplotlib PNGs</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Test Accuracy</span>
+          <strong class="kpi-value text-emerald" id="kpiTestAcc">--%</strong>
+          <span class="kpi-sub" id="kpiSplitInfo">Split: --</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Test Loss</span>
+          <strong class="kpi-value text-amber" id="kpiTestLoss">--</strong>
+          <span class="kpi-sub">Sparse Categorical Crossentropy</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Train Accuracy</span>
+          <strong class="kpi-value text-cyan" id="kpiTrainAcc">--%</strong>
+          <span class="kpi-sub" id="kpiTrainLossSub">Train Loss: --</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Tensor Shape</span>
+          <strong class="kpi-value text-violet mono" id="kpiTensorShape">--</strong>
+          <span class="kpi-sub">Normalized [0.0, 1.0]</span>
+        </div>
+      </div>
+
+      <!-- Tab 1: Interactive Charts -->
+      <div class="tab-pane active" id="tab-interactive">
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3>Accuracy Over Epochs</h3>
+              <div class="legend-inline">
+                <span class="dot dot-cyan"></span>Train
+                <span class="dot dot-emerald"></span>Test/Val
+              </div>
+            </div>
+            <div class="svg-chart-wrap" id="accuracySvgWrap"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3>Loss Over Epochs</h3>
+              <div class="legend-inline">
+                <span class="dot dot-pink"></span>Train
+                <span class="dot dot-amber"></span>Test/Val
+              </div>
+            </div>
+            <div class="svg-chart-wrap" id="lossSvgWrap"></div>
+          </div>
+        </div>
+
+        <div class="eval-bottom-grid">
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3>Confusion Matrix (Test Set)</h3>
+              <span class="muted-small">Rows = True &bull; Cols = Predicted</span>
+            </div>
+            <div id="confusionMatrixContainer" class="cm-container"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3>Per-Class Classification Report</h3>
+              <span class="muted-small">Precision, Recall &amp; F1-Score</span>
+            </div>
+            <div class="report-table-wrap">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>Support</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Matplotlib Saved PNGs -->
+      <div class="tab-pane" id="tab-matplotlib">
+        <div class="mpl-grid">
+          <div class="mpl-card">
+            <div class="mpl-head">
+              <h3>Accuracy &amp; Loss Curves</h3>
+              <a id="dlAccLoss" href="/outputs/accuracy_loss_curves.png" download class="btn btn-ghost btn-xs">Download PNG</a>
+            </div>
+            <img id="imgAccLoss" src="" alt="Accuracy and Loss Curves" class="mpl-img" />
+          </div>
+          <div class="mpl-card">
+            <div class="mpl-head">
+              <h3>Confusion Matrix Heatmap</h3>
+              <a id="dlConfMat" href="/outputs/confusion_matrix.png" download class="btn btn-ghost btn-xs">Download PNG</a>
+            </div>
+            <img id="imgConfMat" src="" alt="Confusion Matrix" class="mpl-img" />
+          </div>
+          <div class="mpl-card mpl-wide">
+            <div class="mpl-head">
+              <h3>Sample Test Predictions Grid</h3>
+              <a id="dlSamples" href="/outputs/sample_predictions.png" download class="btn btn-ghost btn-xs">Download PNG</a>
+            </div>
+            <img id="imgSamples" src="" alt="Sample Predictions" class="mpl-img" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Predict New Image Studio -->
+    <section class="panel glass-card" id="predict-studio">
+      <div class="panel-header">
+        <div>
+          <span class="section-tag">Step 7 &bull; Inference</span>
+          <h2>Predict Category of a New Image</h2>
+        </div>
+      </div>
+
+      <div class="predict-grid">
+        <div class="predict-left">
+          <div id="dropZone" class="drop-zone" tabindex="0">
+            <input type="file" id="predictFileInput" accept="image/*" hidden />
+            <div class="drop-icon">&#128444;</div>
+            <h3>Drop an image here or click to browse</h3>
+            <p>Supports JPG, PNG, WEBP, BMP &bull; Automatically resized &amp; normalized</p>
+          </div>
+
+          <div class="quick-samples-block">
+            <div class="quick-head">
+              <h4>Quick-Test Held-Out Images</h4>
+              <span class="muted-small">Click any test-set image to classify</span>
+            </div>
+            <div id="quickTestGrid" class="quick-test-grid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="predict-right">
+          <div class="prediction-result-card" id="predictionResultCard">
+            <div class="preview-frame">
+              <img id="predictPreviewImg" src="" alt="Selected image preview" hidden />
+              <div id="predictPlaceholder" class="preview-placeholder">
+                <span>&#129302;</span>
+                <p>Select or upload a cat, dog, or flower image to see CNN prediction &amp; class probabilities.</p>
+              </div>
+            </div>
+
+            <div class="result-details" id="resultDetails" hidden>
+              <div class="predicted-banner">
+                <div>
+                  <span class="meta-label">Predicted Category</span>
+                  <h3 id="predictedClassLabel">--</h3>
+                </div>
+                <div class="confidence-pill" id="predictedConfidence">--%</div>
+              </div>
+
+              <div class="prob-bars" id="probBarsContainer"></div>
+
+              <div class="tensor-trace mono" id="tensorTraceInfo"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Program 3: Image Classification using Convolutional Neural Network (CNN) &bull; Built with TensorFlow, Keras, Scikit-Learn, Matplotlib &amp; Flask</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

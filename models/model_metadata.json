@@ -1,0 +1,595 @@
+{
+  "class_names": [
+    "cats",
+    "dogs",
+    "flowers"
+  ],
+  "img_size": [
+    128,
+    128
+  ],
+  "hyperparameters": {
+    "epochs": 25,
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "test_size": 0.2
+  },
+  "dataset_stats": {
+    "total_images": 96,
+    "train_count": 76,
+    "test_count": 20,
+    "test_size": 0.2,
+    "img_size": [
+      128,
+      128
+    ],
+    "tensor_shape": [
+      96,
+      128,
+      128,
+      3
+    ],
+    "pixel_min": 0.0,
+    "pixel_max": 1.0,
+    "num_classes": 3,
+    "class_names": [
+      "cats",
+      "dogs",
+      "flowers"
+    ],
+    "train_distribution": {
+      "cats": 26,
+      "dogs": 25,
+      "flowers": 25
+    },
+    "test_distribution": {
+      "cats": 6,
+      "dogs": 7,
+      "flowers": 7
+    }
+  },
+  "architecture": {
+    "model_name": "CNN_Image_Classifier",
+    "total_params": 701923,
+    "trainable_params": 701923,
+    "non_trainable_params": 0,
+    "layers": [
+      {
+        "name": "augment_flip",
+        "type": "RandomFlip",
+        "output_shape": "(None, 128, 128, 3)",
+        "params": 0
+      },
+      {
+        "name": "augment_rotate",
+        "type": "RandomRotation",
+        "output_shape": "(None, 128, 128, 3)",
+        "params": 0
+      },
+      {
+        "name": "augment_zoom",
+        "type": "RandomZoom",
+        "output_shape": "(None, 128, 128, 3)",
+        "params": 0
+      },
+      {
+        "name": "conv2d_1",
+        "type": "Conv2D",
+        "output_shape": "(None, 128, 128, 32)",
+        "params": 896
+      },
+      {
+        "name": "max_pool_1",
+        "type": "MaxPooling2D",
+        "output_shape": "(None, 64, 64, 32)",
+        "params": 0
+      },
+      {
+        "name": "conv2d_2",
+        "type": "Conv2D",
+        "output_shape": "(None, 64, 64, 64)",
+        "params": 18496
+      },
+      {
+        "name": "max_pool_2",
+        "type": "MaxPooling2D",
+        "output_shape": "(None, 32, 32, 64)",
+        "params": 0
+      },
+      {
+        "name": "conv2d_3",
+        "type": "Conv2D",
+        "output_shape": "(None, 32, 32, 64)",
+        "params": 36928
+      },
+      {
+        "name": "max_pool_3",
+        "type": "MaxPooling2D",
+        "output_shape": "(None, 16, 16, 64)",
+        "params": 0
+      },
+      {
+        "name": "conv2d_4",
+        "type": "Conv2D",
+        "output_shape": "(None, 16, 16, 96)",
+        "params": 55392
+      },
+      {
+        "name": "max_pool_4",
+        "type": "MaxPooling2D",
+        "output_shape": "(None, 8, 8, 96)",
+        "params": 0
+      },
+      {
+        "name": "dropout_conv",
+        "type": "Dropout",
+        "output_shape": "(None, 8, 8, 96)",
+        "params": 0
+      },
+      {
+        "name": "flatten",
+        "type": "Flatten",
+        "output_shape": "(None, 6144)",
+        "params": 0
+      },
+      {
+        "name": "dense_hidden",
+        "type": "Dense",
+        "output_shape": "(None, 96)",
+        "params": 589920
+      },
+      {
+        "name": "dropout_dense",
+        "type": "Dropout",
+        "output_shape": "(None, 96)",
+        "params": 0
+      },
+      {
+        "name": "output_probabilities",
+        "type": "Dense",
+        "output_shape": "(None, 3)",
+        "params": 291
+      }
+    ]
+  },
+  "metrics": {
+    "train_accuracy": 78.95,
+    "train_loss": 0.4014,
+    "test_accuracy": 80.0,
+    "test_loss": 0.7782
+  },
+  "history": {
+    "accuracy": [
+      0.32894736528396606,
+      0.3684210479259491,
+      0.25,
+      0.40789473056793213,
+      0.3552631437778473,
+      0.5131579041481018,
+      0.6184210777282715,
+      0.6052631735801697,
+      0.7105262875556946,
+      0.5394737124443054,
+      0.7105262875556946,
+      0.7631579041481018,
+      0.6842105388641357,
+      0.6973684430122375,
+      0.7105262875556946,
+      0.6973684430122375,
+      0.7236841917037964,
+      0.7105262875556946,
+      0.75,
+      0.8157894611358643,
+      0.6842105388641357,
+      0.8684210777282715,
+      0.8289473652839661,
+      0.8552631735801697,
+      0.7894737124443054
+    ],
+    "loss": [
+      1.153512954711914,
+      1.1035499572753906,
+      1.107235074043274,
+      1.0806026458740234,
+      1.074835181236267,
+      1.0196479558944702,
+      0.9379386901855469,
+      0.8826315999031067,
+      0.7077186703681946,
+      0.8026319742202759,
+      0.6722766757011414,
+      0.5520642995834351,
+      0.5663593411445618,
+      0.5826575756072998,
+      0.5149721503257751,
+      0.5135847926139832,
+      0.4874499440193176,
+      0.5888646245002747,
+      0.5573837161064148,
+      0.4614192545413971,
+      0.5915704965591431,
+      0.37137681245803833,
+      0.41499778628349304,
+      0.3839209973812103,
+      0.4013547897338867
+    ],
+    "val_accuracy": [
+      0.3499999940395355,
+      0.3499999940395355,
+      0.3499999940395355,
+      0.3499999940395355,
+      0.550000011920929,
+      0.6499999761581421,
+      0.5,
+      0.550000011920929,
+      0.699999988079071,
+      0.6499999761581421,
+      0.800000011920929,
+      0.699999988079071,
+      0.6499999761581421,
+      0.75,
+      0.699999988079071,
+      0.6499999761581421,
+      0.699999988079071,
+      0.75,
+      0.699999988079071,
+      0.699999988079071,
+      0.75,
+      0.8500000238418579,
+      0.800000011920929,
+      0.699999988079071,
+      0.800000011920929
+    ],
+    "val_loss": [
+      1.0989344120025635,
+      1.093446969985962,
+      1.0928685665130615,
+      1.0817029476165771,
+      1.0560964345932007,
+      0.992656409740448,
+      0.9179211854934692,
+      0.8845493197441101,
+      0.7217418551445007,
+      0.8241574168205261,
+      0.6891483068466187,
+      0.6921124458312988,
+      0.9317709803581238,
+      0.6073545217514038,
+      0.7981505990028381,
+      0.7235396504402161,
+      0.5925022959709167,
+      0.977016806602478,
+      0.7033575773239136,
+      0.7352639436721802,
+      0.8128555417060852,
+      0.8134545087814331,
+      0.8346579670906067,
+      0.822858452796936,
+      0.7781606912612915
+    ],
+    "learning_rate": [
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0010000000474974513,
+      0.0005000000237487257,
+      0.0005000000237487257,
+      0.0005000000237487257,
+      0.0005000000237487257
+    ]
+  },
+  "confusion_matrix": [
+    [
+      5,
+      1,
+      0
+    ],
+    [
+      2,
+      5,
+      0
+    ],
+    [
+      1,
+      0,
+      6
+    ]
+  ],
+  "classification_report": {
+    "cats": {
+      "precision": 0.625,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.7142857142857143,
+      "support": 6.0
+    },
+    "dogs": {
+      "precision": 0.8333333333333334,
+      "recall": 0.7142857142857143,
+      "f1-score": 0.7692307692307693,
+      "support": 7.0
+    },
+    "flowers": {
+      "precision": 1.0,
+      "recall": 0.8571428571428571,
+      "f1-score": 0.9230769230769231,
+      "support": 7.0
+    },
+    "accuracy": 0.8,
+    "macro avg": {
+      "precision": 0.8194444444444445,
+      "recall": 0.8015873015873015,
+      "f1-score": 0.8021978021978023,
+      "support": 20.0
+    },
+    "weighted avg": {
+      "precision": 0.8291666666666668,
+      "recall": 0.8,
+      "f1-score": 0.8065934065934066,
+      "support": 20.0
+    }
+  },
+  "test_predictions": [
+    {
+      "path": "cats/cat_21.jpg",
+      "true_label": "cats",
+      "predicted_label": "dogs",
+      "confidence": 72.31,
+      "correct": false,
+      "probabilities": {
+        "cats": 27.69,
+        "dogs": 72.31,
+        "flowers": 0.0
+      }
+    },
+    {
+      "path": "flowers/flower_17.jpg",
+      "true_label": "flowers",
+      "predicted_label": "flowers",
+      "confidence": 85.4,
+      "correct": true,
+      "probabilities": {
+        "cats": 5.52,
+        "dogs": 9.09,
+        "flowers": 85.4
+      }
+    },
+    {
+      "path": "cats/cat_15.jpg",
+      "true_label": "cats",
+      "predicted_label": "cats",
+      "confidence": 70.28,
+      "correct": true,
+      "probabilities": {
+        "cats": 70.28,
+        "dogs": 29.66,
+        "flowers": 0.06
+      }
+    },
+    {
+      "path": "cats/cat_11.jpg",
+      "true_label": "cats",
+      "predicted_label": "cats",
+      "confidence": 71.74,
+      "correct": true,
+      "probabilities": {
+        "cats": 71.74,
+        "dogs": 28.26,
+        "flowers": 0.0
+      }
+    },
+    {
+      "path": "dogs/dog_30.jpg",
+      "true_label": "dogs",
+      "predicted_label": "cats",
+      "confidence": 70.61,
+      "correct": false,
+      "probabilities": {
+        "cats": 70.61,
+        "dogs": 29.39,
+        "flowers": 0.0
+      }
+    },
+    {
+      "path": "flowers/flower_15.jpg",
+      "true_label": "flowers",
+      "predicted_label": "cats",
+      "confidence": 58.71,
+      "correct": false,
+      "probabilities": {
+        "cats": 58.71,
+        "dogs": 41.27,
+        "flowers": 0.01
+      }
+    },
+    {
+      "path": "cats/cat_08.jpg",
+      "true_label": "cats",
+      "predicted_label": "cats",
+      "confidence": 97.14,
+      "correct": true,
+      "probabilities": {
+        "cats": 97.14,
+        "dogs": 2.86,
+        "flowers": 0.0
+      }
+    },
+    {
+      "path": "dogs/dog_10.jpg",
+      "true_label": "dogs",
+      "predicted_label": "cats",
+      "confidence": 59.78,
+      "correct": false,
+      "probabilities": {
+        "cats": 59.78,
+        "dogs": 40.2,
+        "flowers": 0.02
+      }
+    },
+    {
+      "path": "flowers/flower_18.jpg",
+      "true_label": "flowers",
+      "predicted_label": "flowers",
+      "confidence": 100.0,
+      "correct": true,
+      "probabilities": {
+        "cats": 0.0,
+        "dogs": 0.0,
+        "flowers": 100.0
+      }
+    },
+    {
+      "path": "cats/cat_07.jpg",
+      "true_label": "cats",
+      "predicted_label": "cats",
+      "confidence": 53.11,
+      "correct": true,
+      "probabilities": {
+        "cats": 53.11,
+        "dogs": 46.89,
+        "flowers": 0.0
+      }
+    },
+    {
+      "path": "flowers/flower_08.jpg",
+      "true_label": "flowers",
+      "predicted_label": "flowers",
+      "confidence": 100.0,
+      "correct": true,
+      "probabilities": {
+        "cats": 0.0,
+        "dogs": 0.0,
+        "flowers": 100.0
+      }
+    },
+    {
+      "path": "dogs/dog_15.jpg",
+      "true_label": "dogs",
+      "predicted_label": "dogs",
+      "confidence": 55.36,
+      "correct": true,
+      "probabilities": {
+        "cats": 44.63,
+        "dogs": 55.36,
+        "flowers": 0.02
+      }
+    },
+    {
+      "path": "flowers/flower_14.jpg",
+      "true_label": "flowers",
+      "predicted_label": "flowers",
+      "confidence": 99.99,
+      "correct": true,
+      "probabilities": {
+        "cats": 0.01,
+        "dogs": 0.01,
+        "flowers": 99.99
+      }
+    },
+    {
+      "path": "dogs/dog_19.jpg",
+      "true_label": "dogs",
+      "predicted_label": "dogs",
+      "confidence": 82.42,
+      "correct": true,
+      "probabilities": {
+        "cats": 17.53,
+        "dogs": 82.42,
+        "flowers": 0.05
+      }
+    },
+    {
+      "path": "dogs/dog_16.jpg",
+      "true_label": "dogs",
+      "predicted_label": "dogs",
+      "confidence": 85.08,
+      "correct": true,
+      "probabilities": {
+        "cats": 14.53,
+        "dogs": 85.08,
+        "flowers": 0.39
+      }
+    },
+    {
+      "path": "flowers/flower_04.jpg",
+      "true_label": "flowers",
+      "predicted_label": "flowers",
+      "confidence": 99.84,
+      "correct": true,
+      "probabilities": {
+        "cats": 0.05,
+        "dogs": 0.11,
+        "flowers": 99.84
+      }
+    },
+    {
+      "path": "dogs/dog_31.jpg",
+      "true_label": "dogs",
+      "predicted_label": "dogs",
+      "confidence": 86.63,
+      "correct": true,
+      "probabilities": {
+        "cats": 10.11,
+        "dogs": 86.63,
+        "flowers": 3.27
+      }
+    },
+    {
+      "path": "flowers/flower_03.jpg",
+      "true_label": "flowers",
+      "predicted_label": "flowers",
+      "confidence": 100.0,
+      "correct": true,
+      "probabilities": {
+        "cats": 0.0,
+        "dogs": 0.0,
+        "flowers": 100.0
+      }
+    },
+    {
+      "path": "dogs/dog_28.jpg",
+      "true_label": "dogs",
+      "predicted_label": "dogs",
+      "confidence": 82.6,
+      "correct": true,
+      "probabilities": {
+        "cats": 10.29,
+        "dogs": 82.6,
+        "flowers": 7.11
+      }
+    },
+    {
+      "path": "cats/cat_29.jpg",
+      "true_label": "cats",
+      "predicted_label": "cats",
+      "confidence": 58.6,
+      "correct": true,
+      "probabilities": {
+        "cats": 58.6,
+        "dogs": 41.33,
+        "flowers": 0.07
+      }
+    }
+  ],
+  "plots": {
+    "accuracy_loss": "accuracy_loss_curves.png",
+    "confusion_matrix": "confusion_matrix.png",
+    "sample_predictions": "sample_predictions.png"
+  }
+}
